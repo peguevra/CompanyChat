@@ -11,13 +11,6 @@ builder.Host.UseWindowsService(options =>
     options.ServiceName = "CompanyChat";
 });
 
-// ログ
-builder.Logging.AddEventLog(options =>
-{
-    options.SourceName = "CompanyChat";
-    options.LogName = "Application";
-});
-
 // SQLiteデータベース
 var dataDirectory = Path.GetFullPath(
     Path.Combine(AppContext.BaseDirectory, "..", "Data"));
