@@ -4,19 +4,6 @@ using Server.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// CORS
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Client", policy =>
-    {
-        policy
-            .WithOrigins("http://localhost:5173")
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-    });
-});
-
 // Entity Framework Core + SQLite
 builder.Services.AddDbContext<ChatDbContext>(options =>
     options.UseSqlite(
@@ -31,7 +18,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// データベースの初期化
+// データベース初期化
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ChatDbContext>();
@@ -44,13 +31,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("Client");
+// React の静的ファイルを配信
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseHttpsRedirection();
 
 app.MapControllers();
 
-// SignalR Hub
+// SignalR
 app.MapHub<ChatHub>("/chatHub");
+
+// React のルーティングに対応
+app.MapFallbackToFile("index.html");
 
 app.Run();

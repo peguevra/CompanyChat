@@ -31,8 +31,8 @@ type Message = {
   readUsers: ReadUser[];
 };
 
-const API_URL = "http://localhost:5098/api";
-const HUB_URL = "http://localhost:5098/chatHub";
+const API_URL = "/api";
+const HUB_URL = "/chatHub";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
