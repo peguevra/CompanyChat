@@ -5,18 +5,26 @@ using Server.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseWindowsService();
+// Windowsサービス
+builder.Host.UseWindowsService(options =>
+{
+    options.ServiceName = "CompanyChat";
+});
+
+// ログ
+builder.Logging.AddEventLog(options =>
+{
+    options.SourceName = "CompanyChat";
+    options.LogName = "Application";
+});
 
 // SQLiteデータベース
-var dataDirectory = Path.Combine(
-    AppContext.BaseDirectory,
-    "..",
-    "Data");
+var dataDirectory = Path.GetFullPath(
+    Path.Combine(AppContext.BaseDirectory, "..", "Data"));
 
 Directory.CreateDirectory(dataDirectory);
 
-var databasePath = Path.GetFullPath(
-    Path.Combine(dataDirectory, "chat.db"));
+var databasePath = Path.Combine(dataDirectory, "chat.db");
 
 builder.Services.AddDbContext<ChatDbContext>(options =>
     options.UseSqlite($"Data Source={databasePath}"));
