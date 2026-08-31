@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Server.Data;
 using Server.Hubs;
@@ -37,6 +37,8 @@ if (app.Environment.IsDevelopment())
 // React の静的ファイルを配信
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// app.UseHttpsRedirection();
 
 app.MapControllers();
 
