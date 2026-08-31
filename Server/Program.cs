@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Server.Data;
 using Server.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseWindowsService();
 
 // Entity Framework Core + SQLite
 builder.Services.AddDbContext<ChatDbContext>(options =>
