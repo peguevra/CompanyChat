@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import * as signalR from "@microsoft/signalr";
 import "./App.css";
 
 type User = {
@@ -6,12 +7,45 @@ type User = {
   name: string;
 };
 
+type MentionMessage = {
+  id: number;
+  text: string;
+  userName: string;
+};
+
+type ReadUser = {
+  id: number;
+  name: string;
+  readAt: string;
+};
+
+type Message = {
+  id: number;
+  roomId: number;
+  userId: number;
+  userName: string;
+  text: string;
+  createdAt: string;
+  mentionMessageId: number | null;
+  mentionMessage: MentionMessage | null;
+  readUsers: ReadUser[];
+};
+
+const API_URL = "http://localhost:5098/api";
+const HUB_URL = "http://localhost:5098/chatHub";
+
 function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState("");
+  const [mentionMessageId, setMentionMessageId] = useState<number | null>(
+    null
+  );
 
+  // 利用者一覧取得
   useEffect(() => {
-    fetch("http://localhost:5098/api/users")
+    fetch(`${API_URL}/users`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("利用者一覧の取得に失敗しました");
@@ -27,11 +61,185 @@ function App() {
       });
   }, []);
 
+  // 入室時にメッセージ一覧を取得
+  useEffect(() => {
+    if (selectedUser === null) {
+      return;
+    }
+
+    fetch(`${API_URL}/messages?roomId=1`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("メッセージ取得に失敗しました");
+        }
+
+        return response.json();
+      })
+      .then((data: Message[]) => {
+        setMessages(data);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }, [selectedUser]);
+
+  // SignalR接続
+  useEffect(() => {
+    if (selectedUser === null) {
+      return;
+    }
+
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(HUB_URL)
+      .withAutomaticReconnect()
+      .build();
+
+    // 新しいメッセージを受信
+    connection.on("ReceiveMessage", (message: Message) => {
+      setMessages((current) => {
+        if (current.some((m) => m.id === message.id)) {
+          return current;
+        }
+
+        return [...current, message];
+      });
+    });
+
+    // 既読情報を受信
+    connection.on(
+      "MessageRead",
+      (messageId: number, readUsers: ReadUser[]) => {
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === messageId
+              ? {
+                  ...message,
+                  readUsers,
+                }
+              : message
+          )
+        );
+      }
+    );
+
+    connection
+      .start()
+      .then(() => {
+        console.log("SignalR connected");
+      })
+      .catch((error) => {
+        console.error("SignalR connection error:", error);
+      });
+
+    return () => {
+      connection.stop();
+    };
+  }, [selectedUser]);
+
+  // メッセージが表示されたら既読登録
+  useEffect(() => {
+    if (selectedUser === null) {
+      return;
+    }
+
+    const unreadMessages = messages.filter(
+      (message) =>
+        message.userId !== selectedUser.id &&
+        !message.readUsers.some(
+          (readUser) => readUser.id === selectedUser.id
+        )
+    );
+
+    unreadMessages.forEach((message) => {
+      fetch(`${API_URL}/messages/${message.id}/read`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: selectedUser.id,
+        }),
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(
+              `既読登録に失敗しました: messageId=${message.id}`
+            );
+          }
+
+          return response.json();
+        })
+        .then((readUsers: ReadUser[]) => {
+          setMessages((current) =>
+            current.map((currentMessage) =>
+              currentMessage.id === message.id
+                ? {
+                    ...currentMessage,
+                    readUsers,
+                  }
+                : currentMessage
+            )
+          );
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    });
+  }, [messages, selectedUser]);
+
+  // メンション対象を選択
+  const startMention = (messageId: number) => {
+    setMentionMessageId(messageId);
+  };
+
+  // メッセージ送信
+  const sendMessage = async () => {
+    if (!text.trim() || selectedUser === null) {
+      return;
+    }
+
+    const response = await fetch(`${API_URL}/messages`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        roomId: 1,
+        userId: selectedUser.id,
+        text: text.trim(),
+        mentionMessageId,
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("メッセージ送信に失敗しました");
+      return;
+    }
+
+    setText("");
+    setMentionMessageId(null);
+  };
+
+  // 日時表示
+  const formatDateTime = (dateString: string) => {
+    const date = new Date(dateString);
+
+    return new Intl.DateTimeFormat("ja-JP", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
+  };
+
+  // 利用者選択画面
   if (selectedUser === null) {
     return (
       <div className="login-screen">
         <div className="login-box">
           <h1>事務Chat</h1>
+
           <p>利用者を選択してください</p>
 
           <div className="user-list">
@@ -51,12 +259,109 @@ function App() {
 
   return (
     <div className="chat-screen">
-      <h1>事務Chat</h1>
-      <p>{selectedUser.name} として入室しています。</p>
+      <header className="chat-header">
+        <div>
+          <h1>事務Chat</h1>
 
-      <button onClick={() => setSelectedUser(null)}>
-        別の利用者で入室
-      </button>
+          <span>
+            {selectedUser.name}として入室中
+          </span>
+        </div>
+
+        <button onClick={() => setSelectedUser(null)}>
+          退出
+        </button>
+      </header>
+
+      <main className="message-list">
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={
+              message.userId === selectedUser.id
+                ? "message own-message"
+                : "message"
+            }
+          >
+            <div className="message-user">
+              {message.userName}
+            </div>
+
+            {/* メンション元メッセージ */}
+            {message.mentionMessage && (
+              <div className="mention-reference">
+                <div className="mention-user">
+                  {message.mentionMessage.userName}
+                </div>
+
+                <div className="mention-text">
+                  {message.mentionMessage.text}
+                </div>
+              </div>
+            )}
+
+            {/* 本文 */}
+            <div className="message-text">
+              {message.text}
+            </div>
+
+            {/* 既読者 */}
+            {message.readUsers.length > 0 && (
+              <div className="read-users">
+                既読：{" "}
+                {message.readUsers
+                  .map((readUser) => readUser.name)
+                  .join("・")}
+              </div>
+            )}
+
+            {/* 投稿日時 */}
+            <div className="message-date">
+              {formatDateTime(message.createdAt)}
+            </div>
+
+            <button
+              className="mention-button"
+              onClick={() => startMention(message.id)}
+            >
+              メンション
+            </button>
+          </div>
+        ))}
+      </main>
+
+      <footer className="message-input-area">
+        {/* メンション中 */}
+        {mentionMessageId !== null && (
+          <div className="mention-status">
+            メッセージ #{mentionMessageId} にメンション中
+
+            <button
+              onClick={() => setMentionMessageId(null)}
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        <div className="message-input">
+          <input
+            type="text"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                sendMessage();
+              }
+            }}
+            placeholder="メッセージを入力..."
+          />
+
+          <button onClick={sendMessage}>
+            送信
+          </button>
+        </div>
+      </footer>
     </div>
   );
 }

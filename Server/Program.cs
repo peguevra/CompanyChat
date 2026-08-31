@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Data;
+using Server.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +12,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -19,6 +21,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddDbContext<ChatDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("ChatDatabase")));
+
+// SignalR
+builder.Services.AddSignalR();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -44,5 +49,8 @@ app.UseCors("Client");
 app.UseHttpsRedirection();
 
 app.MapControllers();
+
+// SignalR Hub
+app.MapHub<ChatHub>("/chatHub");
 
 app.Run();

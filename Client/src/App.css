@@ -48,5 +48,134 @@
 }
 
 .chat-screen {
-  padding: 30px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.chat-header h1 {
+  margin: 0;
+}
+
+.chat-header span {
+  color: #666;
+  font-size: 14px;
+}
+
+.chat-header button {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.message-list {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.message {
+  position: relative;
+  width: fit-content;
+  max-width: 600px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.own-message {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.message-user {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.message-text {
+  white-space: pre-wrap;
+}
+
+.mention-reference {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #f0f0f0;
+  border-left: 3px solid #999;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.mention-user {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.mention-text {
+  color: #555;
+  white-space: pre-wrap;
+}
+
+.mention-button {
+  margin-top: 10px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.message-input-area {
+  padding: 16px 24px;
+  background: white;
+  border-top: 1px solid #ddd;
+}
+
+.mention-status {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: #f0f0f0;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.mention-status button {
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.message-input {
+  display: flex;
+  gap: 8px;
+}
+
+.message-input input {
+  flex: 1;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.message-input button {
+  padding: 12px 24px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+}
+
+.read-users {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #777;
 }
