@@ -7,10 +7,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Host.UseWindowsService();
 
-// Entity Framework Core + SQLite
+// SQLiteデータベース
+var dataDirectory = Path.Combine(
+    AppContext.BaseDirectory,
+    "..",
+    "Data");
+
+Directory.CreateDirectory(dataDirectory);
+
+var databasePath = Path.GetFullPath(
+    Path.Combine(dataDirectory, "chat.db"));
+
 builder.Services.AddDbContext<ChatDbContext>(options =>
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("ChatDatabase")));
+    options.UseSqlite($"Data Source={databasePath}"));
 
 // SignalR
 builder.Services.AddSignalR();
@@ -48,4 +57,4 @@ app.MapHub<ChatHub>("/chatHub");
 // React のルーティングに対応
 app.MapFallbackToFile("index.html");
 
-app.Run();
+app.Run("http://0.0.0.0:5098");
