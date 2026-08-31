@@ -1,97 +1,171 @@
-#root {
-  min-height: 100vh;
+* {
+  box-sizing: border-box;
 }
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "Noto Sans JP",
+    sans-serif;
+  color: #222;
+  background: #f4f5f7;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+/* =========================
+   ログイン画面
+   ========================= */
 
 .login-screen {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f5f5f5;
+  background: #f4f5f7;
 }
 
 .login-box {
   width: 360px;
-  padding: 40px;
-  background: white;
+  padding: 36px;
+  background: #fff;
+  border: 1px solid #e3e5e8;
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
   text-align: center;
 }
 
 .login-box h1 {
-  margin-bottom: 10px;
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .login-box p {
-  margin-bottom: 30px;
-  color: #666;
+  margin: 0 0 28px;
+  color: #777;
+  font-size: 14px;
 }
 
 .user-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .user-list button {
-  padding: 14px;
-  font-size: 18px;
-  cursor: pointer;
-  border: 1px solid #ccc;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #d9dce1;
   border-radius: 8px;
-  background: white;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .user-list button:hover {
-  background: #f0f0f0;
+  background: #f7f8fa;
+  border-color: #c8ccd2;
 }
+
+/* =========================
+   チャット全体
+   ========================= */
 
 .chat-screen {
-  min-height: 100vh;
+  width: 100%;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  background: #f4f5f7;
 }
 
+/* =========================
+   ヘッダー
+   ========================= */
+
 .chat-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
-  background: white;
-  border-bottom: 1px solid #ddd;
+  min-height: 64px;
+  padding: 10px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e1e3e6;
 }
 
 .chat-header h1 {
-  margin: 0;
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .chat-header span {
-  color: #666;
-  font-size: 14px;
+  color: #888;
+  font-size: 12px;
 }
 
 .chat-header button {
-  padding: 8px 16px;
+  padding: 6px 12px;
+  border: 1px solid #d8dbe0;
+  border-radius: 6px;
+  background: #fff;
+  color: #666;
+  font-size: 12px;
   cursor: pointer;
 }
 
+.chat-header button:hover {
+  background: #f5f6f7;
+}
+
+/* =========================
+   メッセージ一覧
+   ========================= */
+
 .message-list {
   flex: 1;
-  padding: 24px;
+  min-height: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 32px;
   overflow-y: auto;
 }
 
+/* =========================
+   メッセージ
+   ========================= */
+
 .message {
-  position: relative;
   width: fit-content;
-  max-width: 600px;
-  margin-bottom: 20px;
-  padding: 12px 16px;
-  background: white;
+  max-width: min(650px, 75%);
+  margin-bottom: 18px;
+  padding: 11px 14px 9px;
+  background: #fff;
+  border: 1px solid #e2e4e7;
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  text-align: left;
 }
 
 .own-message {
@@ -99,83 +173,228 @@
   margin-right: 0;
 }
 
+/* =========================
+   投稿者名
+   ========================= */
+
 .message-user {
-  font-weight: bold;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
 }
+
+/* =========================
+   本文
+   ========================= */
 
 .message-text {
+  color: #222;
+  font-size: 15px;
+  line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
+/* =========================
+   メンション元
+   ========================= */
+
 .mention-reference {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  background: #f0f0f0;
-  border-left: 3px solid #999;
+  margin-bottom: 9px;
+  padding: 7px 10px;
+  background: #f5f6f7;
+  border-left: 3px solid #c5c9cf;
   border-radius: 4px;
-  font-size: 13px;
+  text-align: left;
 }
 
 .mention-user {
-  font-weight: bold;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  color: #666;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
 }
 
 .mention-text {
-  color: #555;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.45;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
+
+/* =========================
+   既読
+   ========================= */
+
+.read-users {
+  margin-top: 7px;
+  color: #999;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* =========================
+   投稿日時
+   ========================= */
+
+.message-date {
+  margin-top: 3px;
+  color: #aaa;
+  font-size: 10px;
+  text-align: right;
+}
+
+/* =========================
+   メンションボタン
+   ========================= */
 
 .mention-button {
-  margin-top: 10px;
-  padding: 4px 8px;
-  font-size: 12px;
+  display: block;
+  margin-top: 7px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #aaa;
+  font-size: 10px;
   cursor: pointer;
 }
+
+.mention-button:hover {
+  background: #f1f2f3;
+  color: #666;
+}
+
+/* =========================
+   入力エリア
+   ========================= */
 
 .message-input-area {
-  padding: 16px 24px;
-  background: white;
-  border-top: 1px solid #ddd;
-}
-
-.mention-status {
-  margin-bottom: 8px;
-  padding: 8px;
-  background: #f0f0f0;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.mention-status button {
-  margin-left: 10px;
-  cursor: pointer;
+  flex-shrink: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #e1e3e6;
+  padding: 12px 24px 14px;
 }
 
 .message-input {
   display: flex;
   gap: 8px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
-.message-input input {
+.message-input textarea {
   flex: 1;
-  padding: 12px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 10px 13px;
+  border: 1px solid #d7dade;
+  border-radius: 7px;
+  outline: none;
+  resize: vertical;
+  background: #fafafa;
+  color: #222;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.message-input textarea:focus {
+  background: #fff;
+  border-color: #aeb4bc;
 }
 
 .message-input button {
-  padding: 12px 24px;
+  align-self: flex-end;
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border: 1px solid #cfd3d8;
+  border-radius: 7px;
+  background: #fff;
+  color: #333;
   cursor: pointer;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: white;
 }
 
-.read-users {
-  margin-top: 8px;
-  font-size: 12px;
+.message-input button:hover {
+  background: #f5f6f7;
+}
+
+/* =========================
+   メンション中
+   ========================= */
+
+.mention-status {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 7px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #f5f6f7;
   color: #777;
+  font-size: 11px;
+  text-align: left;
+}
+
+.mention-status button {
+  margin-left: 8px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+}
+
+.mention-status button:hover {
+  color: #555;
+}
+
+/* =========================
+   スクロールバー
+   ========================= */
+
+.message-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.message-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.message-list::-webkit-scrollbar-thumb {
+  background: #d4d7db;
+  border-radius: 4px;
+}
+
+.message-list::-webkit-scrollbar-thumb:hover {
+  background: #c2c6cb;
+}
+
+/* =========================
+   小さい画面
+   ========================= */
+
+@media (max-width: 700px) {
+  .message-list {
+    padding: 18px 14px;
+  }
+
+  .message {
+    max-width: 85%;
+  }
+
+  .chat-header {
+    padding: 10px 14px;
+  }
+
+  .message-input-area {
+    padding: 10px 14px;
+  }
 }

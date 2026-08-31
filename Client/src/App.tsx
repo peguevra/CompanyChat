@@ -206,7 +206,7 @@ function App() {
       body: JSON.stringify({
         roomId: 1,
         userId: selectedUser.id,
-        text: text.trim(),
+        text: text,
         mentionMessageId,
       }),
     });
@@ -263,9 +263,7 @@ function App() {
         <div>
           <h1>事務Chat</h1>
 
-          <span>
-            {selectedUser.name}として入室中
-          </span>
+          <span>{selectedUser.name}として入室中</span>
         </div>
 
         <button onClick={() => setSelectedUser(null)}>
@@ -287,7 +285,6 @@ function App() {
               {message.userName}
             </div>
 
-            {/* メンション元メッセージ */}
             {message.mentionMessage && (
               <div className="mention-reference">
                 <div className="mention-user">
@@ -300,12 +297,10 @@ function App() {
               </div>
             )}
 
-            {/* 本文 */}
             <div className="message-text">
               {message.text}
             </div>
 
-            {/* 既読者 */}
             {message.readUsers.length > 0 && (
               <div className="read-users">
                 既読：{" "}
@@ -315,7 +310,6 @@ function App() {
               </div>
             )}
 
-            {/* 投稿日時 */}
             <div className="message-date">
               {formatDateTime(message.createdAt)}
             </div>
@@ -331,7 +325,6 @@ function App() {
       </main>
 
       <footer className="message-input-area">
-        {/* メンション中 */}
         {mentionMessageId !== null && (
           <div className="mention-status">
             メッセージ #{mentionMessageId} にメンション中
@@ -345,16 +338,17 @@ function App() {
         )}
 
         <div className="message-input">
-          <input
-            type="text"
+          <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (event.key === "Enter" && event.ctrlKey) {
+                event.preventDefault();
                 sendMessage();
               }
             }}
             placeholder="メッセージを入力..."
+            rows={3}
           />
 
           <button onClick={sendMessage}>
