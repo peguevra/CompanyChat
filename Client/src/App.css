@@ -1,4 +1,4 @@
-* {
+﻿* {
   box-sizing: border-box;
 }
 
@@ -397,4 +397,18 @@ textarea {
   .message-input-area {
     padding: 10px 14px;
   }
+}
+
+/* =========================
+   Windowsファイルリンク
+   ========================= */
+
+.file-link {
+  color: #3366aa;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.file-link:hover {
+  color: #1d4f91;
 }

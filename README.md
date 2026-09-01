@@ -191,15 +191,14 @@ POST /api/users
 を送ると、`Users` テーブルに新しいユーザーが登録されます。
 
 
-サービス停止後、管理者Poershellにて
+サービス稼働中、管理者Poershellにて
  $json = '{"name":"任意"}'
->> $body = [System.Text.Encoding]::UTF8.GetBytes($json)
->>
->> Invoke-RestMethod `
->>     -Uri "http://127.0.0.1:5098/api/users" `
->>     -Method Post `
->>     -ContentType "application/json; charset=utf-8" `
->>     -Body $body
+$body = [System.Text.Encoding]::UTF8.GetBytes($json)
+Invoke-RestMethod `
+-Uri "http://127.0.0.1:5098/api/users" `
+-Method Post `
+-ContentType "application/json; charset=utf-8" `
+-Body $body
 
 
 

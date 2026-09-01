@@ -38,7 +38,7 @@
        React dist → Server/wwwroot
        ========================================= -->
 
-  <Target Name="CopyClientToWwwroot" AfterTargets="BuildClient">
+  <Target Name="CopyClientToWwwroot" BeforeTargets="PrepareForBuild">
 
     <Message
       Text="React の dist を Server/wwwroot にコピーしています..."
@@ -54,13 +54,14 @@
 
     <!-- React dist のファイルを取得 -->
     <ItemGroup>
-      <ClientDistFiles Include="$(MSBuildProjectDirectory)\..\Client\dist\**\*.*" />
+      <ClientDistFiles
+        Include="$(MSBuildProjectDirectory)\..\Client\dist\**\*.*" />
     </ItemGroup>
 
     <!-- dist → wwwroot -->
     <Copy
       SourceFiles="@(ClientDistFiles)"
-      DestinationFolder="$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)"
+      DestinationFiles="@(ClientDistFiles->'$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
       SkipUnchangedFiles="false" />
 
   </Target>

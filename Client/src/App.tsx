@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useState, type ReactNode } from "react";
 import * as signalR from "@microsoft/signalr";
 import "./App.css";
 
@@ -228,6 +228,98 @@ function App() {
     setMentionMessageId(null);
   };
 
+  // Windowsファイルパスをリンク化
+  const renderMessageText = (messageText: string): ReactNode => {
+    /*
+     * 対応する形式
+     *
+     * Z:\全社共有\新山\職員ページ.txt
+     *
+     * "Z:\全社共有\新山\職員ページ.txt"
+     *
+     * C:\Users\test\Documents\sample.xlsx
+     *
+     * \\192.168.130.182\karte_image\0新しいフォルダー (2)\Drag.csv
+     *
+     * \\192.168.130.182\scan\...
+     *
+     * \\192.168.130.182\shiro共有\...
+     *
+     * リンクをクリックすると
+     *
+     * /api/files/download?path=...
+     *
+     * をCompanyChatサーバーへ要求する。
+     *
+     * サーバー側がファイルを読み込み、
+     * ブラウザへダウンロードする。
+     */
+
+    const windowsPathPattern =
+      /"?(?:[A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\\/:*?"<>|\r\n]+|\\\\[^\\/:*?"<>|\r\n]+\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\\/:*?"<>|\r\n]+)"?/g;
+
+    const matches = messageText.match(windowsPathPattern);
+
+    if (!matches) {
+      return messageText;
+    }
+
+    const result: ReactNode[] = [];
+    let lastIndex = 0;
+
+    matches.forEach((rawMatch, index) => {
+      const matchIndex = messageText.indexOf(rawMatch, lastIndex);
+
+      if (matchIndex === -1) {
+        return;
+      }
+
+      // ファイルパスの前にある通常文字
+      if (matchIndex > lastIndex) {
+        result.push(
+          <span key={`text-${index}`}>
+            {messageText.substring(lastIndex, matchIndex)}
+          </span>
+        );
+      }
+
+      // 前後のダブルクォーテーションを除去
+      const filePath = rawMatch.trim().replace(/^"+|"+$/g, "");
+
+      // CompanyChatのダウンロードAPIへ渡す
+      const fileUrl =
+        `${API_URL}/files/download?path=` +
+        encodeURIComponent(filePath);
+
+      result.push(
+        <a
+          key={`file-${index}`}
+          className="file-link"
+          href={fileUrl}
+          download
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+        >
+          {filePath}
+        </a>
+      );
+
+      lastIndex = matchIndex + rawMatch.length;
+    });
+
+    // 最後に残った通常文字
+    if (lastIndex < messageText.length) {
+      result.push(
+        <span key="text-last">
+          {messageText.substring(lastIndex)}
+        </span>
+      );
+    }
+
+    return result;
+  };
+
   // 日時表示
   const formatDateTime = (dateString: string) => {
     const date = new Date(dateString);
@@ -306,7 +398,7 @@ function App() {
             )}
 
             <div className="message-text">
-              {message.text}
+              {renderMessageText(message.text)}
             </div>
 
             {message.readUsers.length > 0 && (
