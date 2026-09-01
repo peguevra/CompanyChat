@@ -37,8 +37,8 @@ bld/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
-# Uncomment if you have tasks that create the project's static files in wwwroot
-#wwwroot/
+# ASP.NET Core generated static files
+Server/wwwroot/
 
 # Visual Studio 2017 auto generated files
 Generated\ Files/
@@ -489,3 +489,8 @@ $RECYCLE.BIN/
 *.db-wal
 *.sqlite
 *.sqlite3
+# Generated ASP.NET Core static files
+Server/wwwroot/
+
+# Generated ASP.NET Core static files
+Server/wwwroot/
