@@ -18,4 +18,51 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <!-- =========================================
+       React クライアントのビルド
+       ========================================= -->
+
+  <Target Name="BuildClient" BeforeTargets="Build">
+
+    <Message
+      Text="React client をビルドしています..."
+      Importance="high" />
+
+    <Exec
+      WorkingDirectory="$(MSBuildProjectDirectory)\..\Client"
+      Command="npm run build" />
+
+  </Target>
+
+  <!-- =========================================
+       React dist → Server/wwwroot
+       ========================================= -->
+
+  <Target Name="CopyClientToWwwroot" AfterTargets="BuildClient">
+
+    <Message
+      Text="React の dist を Server/wwwroot にコピーしています..."
+      Importance="high" />
+
+    <!-- 古い wwwroot を削除 -->
+    <RemoveDir
+      Directories="$(MSBuildProjectDirectory)\wwwroot" />
+
+    <!-- wwwroot を作成 -->
+    <MakeDir
+      Directories="$(MSBuildProjectDirectory)\wwwroot" />
+
+    <!-- React dist のファイルを取得 -->
+    <ItemGroup>
+      <ClientDistFiles Include="$(MSBuildProjectDirectory)\..\Client\dist\**\*.*" />
+    </ItemGroup>
+
+    <!-- dist → wwwroot -->
+    <Copy
+      SourceFiles="@(ClientDistFiles)"
+      DestinationFolder="$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)"
+      SkipUnchangedFiles="false" />
+
+  </Target>
+
 </Project>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import * as signalR from "@microsoft/signalr";
 import "./App.css";
 
@@ -76,7 +76,14 @@ function App() {
         return response.json();
       })
       .then((data: Message[]) => {
-        setMessages(data);
+        // 新しいメッセージを上に表示
+        const sortedMessages = [...data].sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() -
+            new Date(a.createdAt).getTime()
+        );
+
+        setMessages(sortedMessages);
       })
       .catch((error) => {
         console.error(error);
@@ -101,7 +108,8 @@ function App() {
           return current;
         }
 
-        return [...current, message];
+        // 新しいメッセージを一番上に追加
+        return [message, ...current];
       });
     });
 
