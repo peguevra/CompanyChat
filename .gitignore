@@ -449,3 +449,8 @@ $RECYCLE.BIN/
 *.db-wal
 *.sqlite
 *.sqlite3
+
+# 本番デプロイ時の旧バージョンバックアップ
+*.sqlite3
+
+publish_old/

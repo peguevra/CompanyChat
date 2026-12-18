@@ -1,3 +1,4 @@
+
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
@@ -18,47 +19,33 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
-  <!-- =========================================
-       React クライアントのビルド
-       ========================================= -->
-
-  <Target Name="BuildClient" BeforeTargets="Build">
-
-    <Message
-      Text="React client をビルドしています..."
-      Importance="high" />
-
+  <!-- React client build -->
+  <Target Name="BuildClient" BeforeTargets="PrepareForBuild">
+    <Message Text="React client をビルドしています..." Importance="high" />
     <Exec
       WorkingDirectory="$(MSBuildProjectDirectory)\..\Client"
       Command="npm run build" />
-
   </Target>
 
-  <!-- =========================================
-       React dist → Server/wwwroot
-       ========================================= -->
+  <!-- React dist → Server/wwwroot -->
+  <Target Name="CopyClientToWwwroot"
+          BeforeTargets="PrepareForBuild"
+          AfterTargets="BuildClient">
 
-  <Target Name="CopyClientToWwwroot" BeforeTargets="PrepareForBuild">
+    <Message Text="React の dist を Server/wwwroot にコピーしています..." Importance="high" />
 
-    <Message
-      Text="React の dist を Server/wwwroot にコピーしています..."
-      Importance="high" />
+    <!-- Reactのassetsだけを削除 -->
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\wwwroot\assets" />
 
-    <!-- 古い wwwroot を削除 -->
-    <RemoveDir
-      Directories="$(MSBuildProjectDirectory)\wwwroot" />
+    <!-- コピー先を作成 -->
+    <MakeDir Directories="$(MSBuildProjectDirectory)\wwwroot" />
 
-    <!-- wwwroot を作成 -->
-    <MakeDir
-      Directories="$(MSBuildProjectDirectory)\wwwroot" />
-
-    <!-- React dist のファイルを取得 -->
+    <!-- Reactのビルド成果物 -->
     <ItemGroup>
-      <ClientDistFiles
-        Include="$(MSBuildProjectDirectory)\..\Client\dist\**\*.*" />
+      <ClientDistFiles Include="$(MSBuildProjectDirectory)\..\Client\dist\**\*.*" />
     </ItemGroup>
 
-    <!-- dist → wwwroot -->
+    <!-- distの内容をwwwrootへコピー -->
     <Copy
       SourceFiles="@(ClientDistFiles)"
       DestinationFiles="@(ClientDistFiles->'$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
