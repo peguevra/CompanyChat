@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -77,7 +78,35 @@ public class MessagesController : ControllerBase
             })
             .ToListAsync();
 
-        return Ok(messages);
+        // SQLiteから取得したDateTimeはKindがUnspecifiedになるため、
+        // UTCとして明示してからJSONにシリアライズする。
+        var result = messages.Select(m => new
+        {
+            m.Id,
+            m.RoomId,
+            m.UserId,
+            m.UserName,
+            m.Text,
+
+            CreatedAt = DateTime.SpecifyKind(
+                m.CreatedAt,
+                DateTimeKind.Utc),
+
+            m.MentionMessageId,
+            m.MentionMessage,
+
+            ReadUsers = m.ReadUsers.Select(r => new
+            {
+                r.Id,
+                r.Name,
+
+                ReadAt = DateTime.SpecifyKind(
+                    r.ReadAt,
+                    DateTimeKind.Utc)
+            })
+        });
+
+        return Ok(result);
     }
 
     // メッセージ送信

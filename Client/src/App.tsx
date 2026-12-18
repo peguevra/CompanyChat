@@ -1,4 +1,5 @@
-﻿import { useEffect, useState, type ReactNode } from "react";
+﻿
+import { useEffect, useState, type ReactNode } from "react";
 import * as signalR from "@microsoft/signalr";
 import "./App.css";
 
@@ -320,11 +321,20 @@ function App() {
     return result;
   };
 
-  // 日時表示
+  // 日時表示（日本時間）
   const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
+    // UTCを示すZ、またはタイムゾーンオフセットがない場合は
+    // UTCとして扱う。
+    const normalizedDate =
+      dateString.endsWith("Z") ||
+      /[+-]\d{2}:\d{2}$/.test(dateString)
+        ? dateString
+        : `${dateString}Z`;
+
+    const date = new Date(normalizedDate);
 
     return new Intl.DateTimeFormat("ja-JP", {
+      timeZone: "Asia/Tokyo",
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
